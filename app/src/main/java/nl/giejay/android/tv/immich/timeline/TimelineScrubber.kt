@@ -1,5 +1,6 @@
 package nl.giejay.android.tv.immich.timeline
 
+import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.focusable
@@ -56,6 +57,9 @@ private const val LABEL_BASELINE_RATIO = 0.35f
 private class ScrubberPreviewState {
     var selectedIndex by mutableIntStateOf(0)
     var previewMoved by mutableStateOf(false)
+    /** Year jumps already made during the current hold of an up/down key. */
+    var yearJumpsDone = 0
+    var holdStartMs = 0L
 }
 
 private class ScrubberStyle(
@@ -296,6 +300,63 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFocusBadge(
     )
 }
 
+/**
+ * A press moves one month. Holding the key past [YEAR_JUMP_HOLD_MS] moves a whole year, then another
+ * year every [YEAR_JUMP_INTERVAL_MS] while it stays down. The timing uses the key's own event times,
+ * so it does not depend on how fast the remote repeats.
+ */
+private fun moveVertically(
+    direction: Int,
+    event: KeyEvent,
+    stops: List<TimelineScrubberStop>,
+    previewState: ScrubberPreviewState,
+) {
+    if (event.nativeKeyEvent.repeatCount == 0) {
+        // Start of a hold: the key's own downTime is not reliable on every remote, so time it here.
+        previewState.yearJumpsDone = 0
+        previewState.holdStartMs = SystemClock.uptimeMillis()
+        moveToIndex(previewState, previewState.selectedIndex + direction, stops)
+        return
+    }
+    val heldMs = SystemClock.uptimeMillis() - previewState.holdStartMs
+    if (heldMs < YEAR_JUMP_HOLD_MS) return
+    val jumpsDue = ((heldMs - YEAR_JUMP_HOLD_MS) / YEAR_JUMP_INTERVAL_MS).toInt() + 1
+    while (previewState.yearJumpsDone < jumpsDue) {
+        previewState.yearJumpsDone++
+        val target = yearJumpIndex(stops, previewState.selectedIndex, direction) ?: break
+        moveToIndex(previewState, target, stops)
+    }
+}
+
+private fun moveToIndex(
+    previewState: ScrubberPreviewState,
+    target: Int,
+    stops: List<TimelineScrubberStop>,
+) {
+    if (target in stops.indices && target != previewState.selectedIndex) {
+        previewState.selectedIndex = target
+        previewState.previewMoved = true
+    }
+}
+
+/**
+ * Index of the newest month of the nearest different year in [direction] from [from], or null when
+ * there is none. Stops are newest first, so each year's months are contiguous.
+ */
+internal fun yearJumpIndex(stops: List<TimelineScrubberStop>, from: Int, direction: Int): Int? {
+    val currentYear = stops.getOrNull(from)?.year ?: return null
+    val neighbour = if (direction < 0) {
+        (from - 1 downTo 0).firstOrNull { stops[it].year != currentYear }
+    } else {
+        (from + 1 until stops.size).firstOrNull { stops[it].year != currentYear }
+    } ?: return null
+    val targetYear = stops[neighbour].year
+    return stops.indexOfFirst { it.year == targetYear }.takeIf { it >= 0 }
+}
+
+private const val YEAR_JUMP_HOLD_MS = 500L
+private const val YEAR_JUMP_INTERVAL_MS = 300L
+
 private fun handleScrubberKey(
     event: KeyEvent,
     stops: List<TimelineScrubberStop>,
@@ -307,17 +368,11 @@ private fun handleScrubberKey(
     val selectedIndex = previewState.selectedIndex
     return when (event.key) {
         Key.DirectionUp -> {
-            if (selectedIndex > 0) {
-                previewState.selectedIndex = selectedIndex - 1
-                previewState.previewMoved = true
-            }
+            moveVertically(-1, event, stops, previewState)
             true
         }
         Key.DirectionDown -> {
-            if (selectedIndex < stops.lastIndex) {
-                previewState.selectedIndex = selectedIndex + 1
-                previewState.previewMoved = true
-            }
+            moveVertically(1, event, stops, previewState)
             true
         }
         Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> {

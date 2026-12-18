@@ -118,9 +118,8 @@ class BentoHomeScreenTest {
             ),
         ),
         HomeSectionState(
-            sectionId = HomeSection.FOLDERS.name,
-            titleRes = HomeSection.FOLDERS.titleRes,
-            subtitle = "/library/2025\n/library/2024\n/phone/camera",
+            sectionId = HomeSection.YEARS.name,
+            titleRes = HomeSection.YEARS.titleRes,
         ),
         HomeSectionState(
             sectionId = HomeSection.SETTINGS.name,
@@ -194,7 +193,7 @@ class BentoHomeScreenTest {
         composeRule.onNodeWithText("Tonight").assertIsDisplayed()
         composeRule.onNodeWithText("Summit day, Longs Peak").assertIsDisplayed()
         composeRule.onNodeWithText("49").assertIsDisplayed()
-        composeRule.onNodeWithText("/library/2025").assertIsDisplayed()
+        composeRule.onNodeWithText("Browse photos by year").assertIsDisplayed()
 
         composeRule.onNodeWithTag("bento_hero_tile").performClick()
         composeRule.onNodeWithTag("bento_tile_${HomeSection.ALBUMS.name}").performClick()

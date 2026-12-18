@@ -45,8 +45,16 @@ fun buildFolderTree(paths: List<String>): FolderNode {
 }
 
 /** Deepest paths of [paths], i.e. the folders that contain assets rather than only subfolders. */
-fun leafFolderPaths(paths: List<String>): List<String> =
-    paths.filter { path -> paths.none { other -> other != path && other.startsWith("$path/") } }
+fun leafFolderPaths(paths: List<String>): List<String> {
+    // Every strict ancestor of every path, collected once, so each path is checked with a hash lookup.
+    val ancestors = HashSet<String>()
+    for (path in paths) {
+        for (i in path.indices) {
+            if (path[i] == '/') ancestors.add(path.substring(0, i))
+        }
+    }
+    return paths.filter { it !in ancestors }
+}
 
 private class FolderNodeBuilder(private val name: String, private val fullPath: String) {
     private val children = LinkedHashMap<String, FolderNodeBuilder>()

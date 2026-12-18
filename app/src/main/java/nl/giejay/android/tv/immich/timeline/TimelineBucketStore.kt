@@ -23,6 +23,10 @@ internal data class TimelineBucketStore(
         return buckets.firstOrNull { parseYearMonth(it.timeBucket) == target }?.timeBucket
     }
 
+    /** Newest month bucket that falls in [year], or null when the year has no photos. */
+    fun newestBucketKeyForYear(year: Int): String? =
+        buckets.firstOrNull { parseYearMonth(it.timeBucket)?.year == year }?.timeBucket
+
     fun bucketKeyForAsset(assetId: String): String? =
         loadedAssets.entries.firstOrNull { (_, assets) ->
             assets.any { it.id == assetId }

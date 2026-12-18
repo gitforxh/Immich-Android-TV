@@ -134,41 +134,24 @@ internal fun BentoRecentTile(
 }
 
 @Composable
-internal fun BentoFoldersTile(
+internal fun BentoYearsTile(
     section: HomeSectionState,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = ImmichTheme.colors
-    val spacing = ImmichTheme.spacing
-    val paths = section.subtitle?.lines()?.filter { it.isNotBlank() }.orEmpty()
-
     BentoTileContainer(
-        testTag = "bento_tile_${HomeSection.FOLDERS.name}",
+        testTag = "bento_tile_${HomeSection.YEARS.name}",
         backdropUrl = section.backdropUrl,
         onClick = onClick,
         modifier = modifier,
     ) {
-        Text(text = stringResource(R.string.folders), style = ImmichTheme.typography.title, color = colors.onSurface)
-        Column(verticalArrangement = Arrangement.spacedBy(spacing.xxs)) {
-            if (paths.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.folders_empty_hint),
-                    style = ImmichTheme.typography.caption,
-                    color = colors.muted,
-                )
-            } else {
-                paths.take(RECENT_THUMBS_MAX).forEach { path ->
-                    Text(
-                        text = path,
-                        style = ImmichTheme.typography.caption.copy(fontFamily = FontFamily.Monospace),
-                        color = colors.onSurface.copy(alpha = PATH_TEXT_ALPHA),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-        }
+        Text(text = stringResource(R.string.years), style = ImmichTheme.typography.title, color = colors.onSurface)
+        Text(
+            text = stringResource(R.string.years_browse_hint),
+            style = ImmichTheme.typography.caption,
+            color = colors.muted,
+        )
     }
 }
 

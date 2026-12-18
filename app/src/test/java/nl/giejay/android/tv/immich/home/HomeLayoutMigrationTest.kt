@@ -12,6 +12,7 @@ class HomeLayoutMigrationTest {
         when (section) {
             HomeSection.MEMORIES -> "Memories"
             HomeSection.TIMELINE -> "Timeline"
+            HomeSection.YEARS -> "Years"
             HomeSection.ALBUMS -> "Albums"
             HomeSection.PEOPLE -> "People"
             HomeSection.RECENT -> "Recent"

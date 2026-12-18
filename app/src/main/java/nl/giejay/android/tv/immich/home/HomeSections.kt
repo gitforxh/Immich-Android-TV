@@ -49,6 +49,7 @@ internal fun buildHomeSections(
                 HomeSection.RANDOM -> buildRandomSection(snapshot, usedAssetIds, hostName, loadEdited)
                 HomeSection.SEASONAL -> buildSeasonalSection(snapshot.seasonalAssets, hostName, loadEdited)
                 HomeSection.FOLDERS -> buildFoldersSection(snapshot, pool, usedAssetIds, hostName, loadEdited)
+                HomeSection.YEARS -> buildYearsSection(pool, usedAssetIds, hostName, loadEdited)
                 HomeSection.SETTINGS -> buildSettingsSection(
                     snapshot = snapshot,
                     pool = pool,
@@ -102,6 +103,21 @@ private fun buildFoldersSection(
         titleRes = HomeSection.FOLDERS.titleRes,
         subtitle = snapshot.folderPaths.joinToString("\n").ifBlank { null },
         backdropUrl = ApiUtil.getThumbnailUrl(hostName, folderAssetId, THUMBNAIL_FORMAT, loadEdited),
+    )
+}
+
+// Reads the used set without adding to it, so the other tiles keep the photos they would have had.
+private fun buildYearsSection(
+    pool: List<Asset>,
+    usedAssetIds: Set<String>,
+    hostName: String,
+    loadEdited: Boolean,
+): HomeSectionState {
+    val assetId = pool.firstOrNull { it.id !in usedAssetIds }?.id ?: pool.firstOrNull()?.id
+    return HomeSectionState(
+        sectionId = HomeSection.YEARS.name,
+        titleRes = HomeSection.YEARS.titleRes,
+        backdropUrl = ApiUtil.getThumbnailUrl(hostName, assetId, THUMBNAIL_FORMAT, loadEdited),
     )
 }
 

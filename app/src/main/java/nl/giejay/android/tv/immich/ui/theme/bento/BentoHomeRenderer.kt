@@ -193,7 +193,7 @@ private fun BottomBentoRow(
     val bottomSections = sections.filter {
         it.sectionId == HomeSection.ALBUMS.name ||
             it.sectionId == HomeSection.RECENT.name ||
-            it.sectionId == HomeSection.FOLDERS.name ||
+            it.sectionId == HomeSection.YEARS.name ||
             it.sectionId == HomeSection.SETTINGS.name
     }
     if (bottomSections.isEmpty()) return
@@ -217,9 +217,9 @@ private fun BottomBentoRow(
                     onClick = { onAction(HomeAction.OpenSection(HomeSection.RECENT.name)) },
                     modifier = tileModifier,
                 )
-                HomeSection.FOLDERS.name -> BentoFoldersTile(
+                HomeSection.YEARS.name -> BentoYearsTile(
                     section = section,
-                    onClick = { onAction(HomeAction.OpenSection(HomeSection.FOLDERS.name)) },
+                    onClick = { onAction(HomeAction.OpenSection(HomeSection.YEARS.name)) },
                     modifier = tileModifier,
                 )
                 HomeSection.SETTINGS.name -> BentoScreensaverTile(

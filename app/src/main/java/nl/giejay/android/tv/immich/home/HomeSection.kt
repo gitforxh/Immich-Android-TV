@@ -14,6 +14,7 @@ enum class HomeSection(
 ) {
     MEMORIES(R.string.memories, isNavDestination = false),
     TIMELINE(R.string.timeline),
+    YEARS(R.string.years),
     ALBUMS(R.string.albums),
     PEOPLE(R.string.people),
     RECENT(R.string.recent),

@@ -1,8 +1,10 @@
 package nl.giejay.android.tv.immich.home
 
 import arrow.core.Either
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withContext
 import nl.giejay.android.tv.immich.api.ApiClient
 import nl.giejay.android.tv.immich.folders.leafFolderPaths
 import nl.giejay.android.tv.immich.shared.prefs.AppPreferences
@@ -61,10 +63,12 @@ class ImmichHomeRepository @Inject constructor(
                         recentAssets = recent.getOrNull()?.assets.orEmpty(),
                         randomAssets = random.getOrNull()?.assets.orEmpty(),
                         seasonalAssets = seasonal.getOrNull()?.assets.orEmpty(),
-                        folderPaths = folders.getOrNull()
-                            ?.let(::leafFolderPaths)
-                            ?.take(FOLDER_PREVIEW_LIMIT)
-                            .orEmpty(),
+                        folderPaths = withContext(Dispatchers.Default) {
+                            folders.getOrNull()
+                                ?.let(::leafFolderPaths)
+                                ?.take(FOLDER_PREVIEW_LIMIT)
+                                .orEmpty()
+                        },
                     ),
                 )
             }

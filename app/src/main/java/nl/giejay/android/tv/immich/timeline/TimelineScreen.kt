@@ -26,7 +26,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import nl.giejay.android.tv.immich.ui.components.tvSelectable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
@@ -118,12 +121,49 @@ private fun TimelineScreenContainer(
             PartnerHeader(partnerName = state.partnerName)
             Spacer(modifier = Modifier.height(spacing.md))
         }
+        TimelineMediaFilterBar(
+            selected = state.mediaFilter,
+            onSelect = { callbacks.onAction(TimelineAction.SetMediaFilter(it)) },
+        )
+        Spacer(modifier = Modifier.height(spacing.md))
         TimelineBody(
             state = state,
             refs = refs,
             callbacks = callbacks,
             modifier = Modifier.weight(1f).fillMaxWidth(),
         )
+    }
+}
+
+@Composable
+private fun TimelineMediaFilterBar(
+    selected: TimelineMediaFilter,
+    onSelect: (TimelineMediaFilter) -> Unit,
+) {
+    val spacing = ImmichTheme.spacing
+    val colors = ImmichTheme.colors
+    Row(
+        modifier = Modifier.testTag("timeline_media_filter"),
+        horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+    ) {
+        TimelineMediaFilter.entries.forEach { filter ->
+            val isSelected = filter == selected
+            Text(
+                text = stringResource(filter.labelRes),
+                style = ImmichTheme.typography.caption,
+                color = if (isSelected) colors.onSurface else colors.muted,
+                modifier = Modifier
+                    .testTag("timeline_filter_${filter.name}")
+                    .clip(ImmichTheme.shapes.pill)
+                    .background(if (isSelected) colors.surfaceRaised else Color.Transparent)
+                    .tvSelectable(
+                        shape = ImmichTheme.shapes.pill,
+                        selected = isSelected,
+                        onClick = { onSelect(filter) },
+                    )
+                    .padding(horizontal = spacing.sm, vertical = spacing.xxs),
+            )
+        }
     }
 }
 

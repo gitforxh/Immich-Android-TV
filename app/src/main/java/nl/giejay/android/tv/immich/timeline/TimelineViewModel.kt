@@ -147,9 +147,24 @@ class TimelineViewModel @Inject constructor(
             }
             TimelineAction.LoadMoreNearEnd -> bridgeBucket { store.nextOlderUnloadedBucket()?.timeBucket }
             is TimelineAction.JumpToMonth -> launchJumpToMonth(action.monthKey, action.focusMosaic)
+            is TimelineAction.JumpToYear -> launchJumpToYear(action.year)
+            is TimelineAction.SetMediaFilter -> if (action.filter != _uiState.value.mediaFilter) {
+                // Assets are filtered as their month buckets load, so a new filter reloads the timeline.
+                _uiState.update { it.copy(mediaFilter = action.filter) }
+                refreshFromScratch()
+            }
             is TimelineAction.VisibleMonthChanged -> _uiState.update { it.copy(activeMonthKey = action.monthKey) }
             TimelineAction.ConsumeFocusRequest -> _uiState.update { it.copy(focusRequest = null) }
             TimelineAction.Refresh -> refreshFromScratch()
+        }
+    }
+
+    private fun launchJumpToYear(year: Int) {
+        viewModelScope.launch {
+            // The month list comes from the initial load; a year can only be resolved after it.
+            initialLoadJob?.join()
+            val key = storeMutex.withLock { store.newestBucketKeyForYear(year) } ?: return@launch
+            launchJumpToMonth(key, focusMosaic = false)
         }
     }
 
@@ -326,11 +341,14 @@ class TimelineViewModel @Inject constructor(
             generation != loadGeneration -> Either.Right(emptyList())
             cached != null -> Either.Right(cached)
             else -> {
+                val mediaFilter = _uiState.value.mediaFilter
                 val candidate = viewModelScope.async(ioDispatcher, start = CoroutineStart.LAZY) {
                     if (generation != loadGeneration) {
                         Either.Right(emptyList())
                     } else {
-                        repository.loadBucketAssets(timeBucket, partnerId, showPartnerPhotos).also { result ->
+                        repository.loadBucketAssets(timeBucket, partnerId, showPartnerPhotos)
+                            .map { assets -> assets.filter(mediaFilter::matches) }
+                            .also { result ->
                             if (generation == loadGeneration) {
                                 result.fold(
                                     { message -> _uiState.update { it.copy(errorMessage = message) } },

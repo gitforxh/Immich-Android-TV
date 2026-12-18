@@ -38,8 +38,11 @@ import nl.giejay.android.tv.immich.settings.SettingsHubNavigator
 import nl.giejay.android.tv.immich.settings.SettingsHubRoute
 import nl.giejay.android.tv.immich.settings.SettingsHubViewModel
 import nl.giejay.android.tv.immich.shared.prefs.AppPreferences
+import nl.giejay.android.tv.immich.timeline.TimelineAction
 import nl.giejay.android.tv.immich.timeline.TimelineRoute
 import nl.giejay.android.tv.immich.timeline.TimelineViewModel
+import nl.giejay.android.tv.immich.years.YearsRoute
+import nl.giejay.android.tv.immich.years.YearsViewModel
 import nl.giejay.android.tv.immich.timeline.launchTimelineAssetSlider
 import nl.giejay.android.tv.immich.timeline.launchTimelineMemorySlider
 import nl.giejay.android.tv.immich.ui.theme.HomeAction
@@ -73,6 +76,8 @@ class HomeFragment : Fragment() {
     private val foldersViewModel: FoldersViewModel by viewModels()
     private val partnersViewModel: PartnersViewModel by viewModels()
     private val timelineViewModel: TimelineViewModel by viewModels()
+    private val yearsViewModel: YearsViewModel by viewModels()
+    private var pendingTimelineYear: Int? = null
     private val sliderViewModel: MediaSliderViewModel by activityViewModels()
 
     private val sliderLauncher by lazy(LazyThreadSafetyMode.NONE) {
@@ -153,6 +158,7 @@ class HomeFragment : Fragment() {
                 )
             }
             HomeSection.TIMELINE.name -> TimelineSection()
+            HomeSection.YEARS.name -> YearsRoute(yearsViewModel, onOpenYear = ::openYear)
             // Keyed on the source: one feed's grid state, focus memory and page requesters must not
             // carry over when the user switches to another feed in the same slot.
             else -> ASSET_FEED_SECTION_IDS[sectionId]?.let { source ->
@@ -163,7 +169,13 @@ class HomeFragment : Fragment() {
 
     @Composable
     private fun TimelineSection() {
-        LaunchedEffect(Unit) { timelineViewModel.initialize() }
+        LaunchedEffect(Unit) {
+            timelineViewModel.initialize()
+            pendingTimelineYear?.let { year ->
+                timelineViewModel.onAction(TimelineAction.JumpToYear(year))
+                pendingTimelineYear = null
+            }
+        }
         TimelineRoute(
             viewModel = timelineViewModel,
             onOpenAsset = { assetId ->
@@ -273,6 +285,12 @@ class HomeFragment : Fragment() {
                 )
             },
         )
+    }
+
+    /** Opens the Timeline grid at the newest month of [year]; the Timeline applies it once it has loaded. */
+    private fun openYear(year: Int) {
+        pendingTimelineYear = year
+        viewModel.selectDestination(HomeSection.TIMELINE.name)
     }
 
     private fun launchSlider(

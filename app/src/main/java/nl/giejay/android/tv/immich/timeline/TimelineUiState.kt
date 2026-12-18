@@ -11,6 +11,7 @@ data class TimelineUiState(
     val apiKey: String = "",
     val loadEdited: Boolean = false,
     val forceOriginalVideo: Boolean = false,
+    val mediaFilter: TimelineMediaFilter = TimelineMediaFilter.ALL,
     val buckets: List<TimeBucketSummary> = emptyList(),
     val items: List<TimelineMosaicItem> = emptyList(),
     val neighbors: Map<String, TimelineFocusNeighbors> = emptyMap(),
@@ -52,6 +53,8 @@ sealed interface TimelineAction {
     data class LoadNewerFromFocus(val dayKey: String) : TimelineAction
     data object LoadMoreNearEnd : TimelineAction
     data class JumpToMonth(val monthKey: String, val focusMosaic: Boolean) : TimelineAction
+    data class JumpToYear(val year: Int) : TimelineAction
+    data class SetMediaFilter(val filter: TimelineMediaFilter) : TimelineAction
     data class VisibleMonthChanged(val monthKey: String) : TimelineAction
     data object ConsumeFocusRequest : TimelineAction
     data object Refresh : TimelineAction

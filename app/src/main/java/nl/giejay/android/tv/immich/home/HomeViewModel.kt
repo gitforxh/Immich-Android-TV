@@ -27,7 +27,6 @@ import nl.giejay.android.tv.immich.ui.theme.NavDestination
 import javax.inject.Inject
 
 private const val STOP_TIMEOUT_MS = 5000L
-
 private data class HomeContentState(
     val snapshot: HomeSnapshot = HomeSnapshot(),
     val selectedDestinationId: String = HOME_OVERVIEW_ID,
