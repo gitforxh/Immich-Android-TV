@@ -1,5 +1,14 @@
 # Immich Android TV
 
+> **Changes in this fork (gitforxh)**
+> - Removed Firebase and Play Services dependencies (fixes "Play Store missing" warnings on Fire TV)
+> - Fixed a home-screen freeze caused by folder processing on the main thread
+> - Added a Years section (sidebar and Tonight tile) that opens the Timeline at a chosen year
+> - Holding up/down on the timeline scrubber jumps by year
+> - Added an All / Photos / Videos filter to the timeline
+>
+> This fork is licensed under GPL v3, like the original project.
+
 Immich is a self hosted backup solution for photos and videos. Current features include:
 
 - Upload and view videos and photos
